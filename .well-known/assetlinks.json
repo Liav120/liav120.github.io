@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.chatty.friends",
+    "sha256_cert_fingerprints": ["52:0F:9C:26:66:10:80:72:9B:D3:C5:6A:2C:59:2E:31:AE:F6:F5:7E:DE:71:2E:77:BB:88:46:D8:66:00:DC:F8"]
+  }
+}]

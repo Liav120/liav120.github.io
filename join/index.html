@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="ChaTTy">
+<meta property="og:description" content="Join a friend's group">
+<title>ChaTTy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='18 18 72 72'%3E%3Crect x='18' y='18' width='72' height='72' rx='16' fill='%2300696B'/%3E%3Cpath d='M41,52V40a13,13 0,0 1,26 0V52' stroke-width='6' stroke='%23FFB4A3' fill='none'/%3E%3Cpath fill='%23FFF' fill-rule='evenodd' d='M40,48H68a8,8 0,0 1,8 8V68a8,8 0,0 1,-8 8H50L40,84V76a8,8 0,0 1,-8 -8V56a8,8 0,0 1,8 -8zM54,54.5a4,4 0,0 0,-2 7.46V68.5h4V61.96A4,4 0,0 0,54 54.5z'/%3E%3C/svg%3E">
+<style>
+  :root { --back:#F7FBFA; --text:#161D1D; --soft:#3F4948; --main:#00696B; --on:#FFF; --box:#EAF1F0; --note:#FFDAD2; --onNote:#3C0800 }
+  @media (prefers-color-scheme: dark) {
+    :root { --back:#0E1515; --text:#DEE4E3; --soft:#BEC9C8; --main:#80D5D5; --on:#003737; --box:#1A2121; --note:#7D2A17; --onNote:#FFDAD2 }
+  }
+  * { box-sizing: border-box }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px 20px;
+         background:var(--back); color:var(--text); font:17px/1.5 system-ui, sans-serif }
+  main { width:100%; max-width:400px }
+  svg { display:block; width:76px; margin-bottom:22px }
+  h1 { font-size:28px; line-height:1.2; margin:0 0 10px; text-wrap:balance }
+  p { margin:0 0 14px; color:var(--soft) }
+  a.open { display:block; margin:26px 0; padding:16px 20px; border-radius:28px; text-align:center;
+           background:var(--main); color:var(--on); font-weight:600; text-decoration:none }
+  a.open:focus-visible { outline:3px solid var(--text); outline-offset:3px }
+  section { background:var(--box); border-radius:16px; padding:18px 20px 6px }
+  section.loud { background:var(--note) }
+  section.loud * { color:var(--onNote) }
+  h2 { font-size:17px; margin:0 0 6px }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="16" fill="#00696B"/><path d="M41,52V40a13,13 0,0 1,26 0V52" stroke-width="6" stroke="#FFB4A3" fill="none"/><path fill="#FFF" fill-rule="evenodd" d="M40,48H68a8,8 0,0 1,8 8V68a8,8 0,0 1,-8 8H50L40,84V76a8,8 0,0 1,-8 -8V56a8,8 0,0 1,8 -8zM54,54.5a4,4 0,0 0,-2 7.46V68.5h4V61.96A4,4 0,0 0,54 54.5z"/></svg>
+  <div id="good">
+    <h1 data-t="title">Join a group in ChaTTy</h1>
+    <p data-t="body">A friend invited you. Open the invitation in ChaTTy and tap "Join". Your friend then lets you in.</p>
+    <noscript><p>To use the button, turn on JavaScript. Or copy the message with the link into "Join a group" in ChaTTy.</p></noscript>
+    <a class="open" id="open" hidden data-t="open">Open in ChaTTy</a>
+    <section id="missing">
+      <h2 data-t="noApp">Don't have ChaTTy yet?</h2>
+      <p data-t="noAppBody">It isn't in an app store. Ask the friend who invited you to send you the app. It needs an Android phone with Android 11 or newer. After installing it, open this link again.</p>
+    </section>
+  </div>
+  <div id="bad" hidden>
+    <h1 data-t="badTitle">This link isn't complete</h1>
+    <p data-t="badBody">Part of the invitation is missing or was changed. Copy the whole link from your friend's message, or ask for a new one.</p>
+  </div>
+</main>
+<script>
+  // The invitation is behind the "#". Browsers never send that part to a server.
+  var HEBREW = {
+    title: 'הצטרפות לקבוצה ב־ChaTTy',
+    body: 'קיבלתם הזמנה מחבר. פתחו אותה ב־ChaTTy והקישו על "הצטרפות". אחר כך החבר יאשר אתכם.',
+    open: 'פתיחה ב־ChaTTy',
+    noApp: 'עדיין אין לכם ChaTTy?',
+    noAppBody: 'האפליקציה לא נמצאת בחנות. בקשו מהחבר שהזמין אתכם לשלוח לכם אותה. צריך טלפון אנדרואיד עם Android 11 או חדש יותר. אחרי ההתקנה פתחו שוב את הקישור הזה.',
+    badTitle: 'הקישור לא שלם',
+    badBody: 'חלק מההזמנה חסר או השתנה. העתיקו את כל הקישור מההודעה של החבר, או בקשו קישור חדש.'
+  };
+  if (/^(he|iw)\b/i.test(navigator.language || '')) {
+    document.documentElement.lang = 'he';
+    document.documentElement.dir = 'rtl';
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = HEBREW[e.dataset.t]; });
+  }
+  function show() {
+    var link = /^#([a-z2-7]{56})\/([a-z0-9]{16})$/i.exec(location.hash);
+    document.getElementById('good').hidden = !link;
+    document.getElementById('bad').hidden = !!link;
+    // The browser comes back with this if the button did not find the app.
+    document.getElementById('missing').classList.toggle('loud', location.search === '?app=missing');
+    if (link) {
+      var open = document.getElementById('open');
+      var back = location.origin + location.pathname + '?app=missing' + location.hash;
+      open.href = 'intent://join/' + link[1] + '/' + link[2]
+          + '#Intent;scheme=chatty;package=com.chatty.friends;S.browser_fallback_url='
+          + encodeURIComponent(back) + ';end';
+      open.hidden = false;
+    }
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>
