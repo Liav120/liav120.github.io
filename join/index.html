@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta property="og:title" content="ChaTTy">
-<meta property="og:description" content="Join a friend's group">
+<meta property="og:description" content="An invitation from a friend">
 <title>ChaTTy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='18 18 72 72'%3E%3Crect x='18' y='18' width='72' height='72' rx='16' fill='%2300696B'/%3E%3Cpath d='M41,52V40a13,13 0,0 1,26 0V52' stroke-width='6' stroke='%23FFB4A3' fill='none'/%3E%3Cpath fill='%23FFF' fill-rule='evenodd' d='M40,48H68a8,8 0,0 1,8 8V68a8,8 0,0 1,-8 8H50L40,84V76a8,8 0,0 1,-8 -8V56a8,8 0,0 1,8 -8zM54,54.5a4,4 0,0 0,-2 7.46V68.5h4V61.96A4,4 0,0 0,54 54.5z'/%3E%3C/svg%3E">
 <style>
@@ -37,9 +37,9 @@
 <main>
   <svg viewBox="18 18 72 72" aria-hidden="true"><rect x="18" y="18" width="72" height="72" rx="16" fill="#00696B"/><path d="M41,52V40a13,13 0,0 1,26 0V52" stroke-width="6" stroke="#FFB4A3" fill="none"/><path fill="#FFF" fill-rule="evenodd" d="M40,48H68a8,8 0,0 1,8 8V68a8,8 0,0 1,-8 8H50L40,84V76a8,8 0,0 1,-8 -8V56a8,8 0,0 1,8 -8zM54,54.5a4,4 0,0 0,-2 7.46V68.5h4V61.96A4,4 0,0 0,54 54.5z"/></svg>
   <div id="good">
-    <h1 data-t="title">Join a group in ChaTTy</h1>
-    <p data-t="body">A friend invited you. Open the invitation in ChaTTy and tap "Join". Your friend then lets you in.</p>
-    <noscript><p>To use the button, turn on JavaScript. Or copy the message with the link into "Join a group" in ChaTTy.</p></noscript>
+    <h1 data-t="title" id="title">Join a group in ChaTTy</h1>
+    <p data-t="body" id="body">A friend invited you. Open the invitation in ChaTTy and tap "Join". Your friend then lets you in.</p>
+    <noscript><p>To use the button, turn on JavaScript. Or copy the message with the link into ChaTTy.</p></noscript>
     <a class="open" id="open" hidden data-t="open">Open in ChaTTy</a>
     <section id="missing">
       <h2 data-t="noApp">Don't have ChaTTy yet?</h2>
@@ -53,9 +53,18 @@
 </main>
 <script>
   // The invitation is behind the "#". Browsers never send that part to a server.
+  // With "friend/" in front it asks for a private chat, otherwise it is for a group.
+  var TEXTS = {
+    title: document.getElementById('title').textContent,
+    body: document.getElementById('body').textContent,
+    friendTitle: 'Add a friend in ChaTTy',
+    friendBody: 'Somebody wants to chat privately with you. Open the invitation in ChaTTy and tap "Send friend request". Once they accept, you can write to each other, just the two of you.'
+  };
   var HEBREW = {
     title: 'הצטרפות לקבוצה ב־ChaTTy',
     body: 'קיבלתם הזמנה מחבר. פתחו אותה ב־ChaTTy והקישו על "הצטרפות". אחר כך החבר יאשר אתכם.',
+    friendTitle: 'הוספת חבר ב־ChaTTy',
+    friendBody: 'מישהו רוצה לדבר איתכם בפרטיות. פתחו את ההזמנה ב־ChaTTy והקישו על "שליחת בקשת חברות". אחרי האישור תוכלו להתכתב, רק שניכם.',
     open: 'פתיחה ב־ChaTTy',
     noApp: 'עדיין אין לכם ChaTTy?',
     noAppBody: 'האפליקציה לא נמצאת בחנות. בקשו מהחבר שהזמין אתכם לשלוח לכם אותה. צריך טלפון אנדרואיד עם Android 11 או חדש יותר. אחרי ההתקנה פתחו שוב את הקישור הזה.',
@@ -65,18 +74,22 @@
   if (/^(he|iw)\b/i.test(navigator.language || '')) {
     document.documentElement.lang = 'he';
     document.documentElement.dir = 'rtl';
+    TEXTS = HEBREW;
     document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = HEBREW[e.dataset.t]; });
   }
   function show() {
-    var link = /^#([a-z2-7]{56})\/([a-z0-9]{16})$/i.exec(location.hash);
+    var link = /^#(friend\/)?([a-z2-7]{56})\/([a-z0-9]{16})$/i.exec(location.hash);
     document.getElementById('good').hidden = !link;
     document.getElementById('bad').hidden = !!link;
     // The browser comes back with this if the button did not find the app.
     document.getElementById('missing').classList.toggle('loud', location.search === '?app=missing');
     if (link) {
+      var friend = link[1] ? 'friend/' : '';
+      document.getElementById('title').textContent = friend ? TEXTS.friendTitle : TEXTS.title;
+      document.getElementById('body').textContent = friend ? TEXTS.friendBody : TEXTS.body;
       var open = document.getElementById('open');
       var back = location.origin + location.pathname + '?app=missing' + location.hash;
-      open.href = 'intent://join/' + link[1] + '/' + link[2]
+      open.href = 'intent://join/' + friend + link[2] + '/' + link[3]
           + '#Intent;scheme=chatty;package=com.chatty.friends;S.browser_fallback_url='
           + encodeURIComponent(back) + ';end';
       open.hidden = false;
